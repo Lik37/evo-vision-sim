@@ -3,10 +3,18 @@ project(evo-vision-sim VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(SFML 3 COMPONENTS Graphics Window System REQUIRED)
 
-add_executable(evo-vision-sim main.cpp)
+add_executable(evo-vision-sim 
+    main.cpp
+    logic/math.cpp
+    logic/color.cpp
+    logic/colorset.cpp
+    logic/genome.cpp
+    logic/creature.cpp
+)
 
 target_link_libraries(evo-vision-sim PRIVATE SFML::Graphics SFML::Window SFML::System)
 
