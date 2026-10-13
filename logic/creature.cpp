@@ -1,38 +1,40 @@
+#include "creature.h"
+
+#include "color.h"
 #include "genome.h"
-#include "math.h"
-
-#include <cstdint>
 
 
-// enum class Order {
-//     HERBIVORE,
-//     PREDATOR
-// };
+// базовое существо
+Pattern Creature::look(Color color) {
+    return genome.getPattern(color);
+}
 
+// хищник
+MovePattern Predator::getMovePattern(Pattern pattern) {
+    switch(pattern)
+    {
+    case Pattern::ENEMY:
+        return MovePattern::NEAR;
 
-enum class MoveDirect {
-    NONE,
-    LEFT,
-    UP,
-    LEFT,
-};
+    case Pattern::FRIEND:
+        return MovePattern::NEAR;
 
-struct Creature
-{
-    uint16_t id;
-    Genome genome;
-    
-    Point pos;
+    case Pattern::NONE:
+        return MovePattern::IGNORE;
+    }
+}
 
-    uint16_t stamina;
-};
+// травоядное
+MovePattern Herbivore::getMovePattern(Pattern pattern) {
+    switch(pattern)
+    {
+    case Pattern::ENEMY:
+        return MovePattern::AWAY;
 
-struct Predator : Creature
-{
-
-};
-
-struct Herbivore : Creature
-{
-    
-};
+    case Pattern::FRIEND:
+        return MovePattern::NEAR;
+        
+    case Pattern::NONE:
+        return MovePattern::IGNORE;
+    }
+}
