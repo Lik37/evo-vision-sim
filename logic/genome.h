@@ -3,14 +3,14 @@
 #include "color.h"
 #include "colorset.h"
 
-#include <cstdint>
-#include <bitset>
-#include <vector>
-#include <utility>
+// #include <cstdint>
+// #include <bitset>
+// #include <vector>
+// #include <utility>
 #include <ostream>
 
 
-enum class Patterns { NONE, FRIEND, ENEMY };
+enum class Pattern { NONE, FRIEND, ENEMY };
 
 
 class Genome
@@ -22,7 +22,7 @@ public:
 
     Genome(const Color& color, const Colorset& familys, const Colorset& enemys);
 
-    Patterns getPattern(const Color cellColor) const;
+    Pattern getPattern(const Color cellColor) const;
 };
 std::ostream& operator<<(std::ostream& os, const Genome& g);
 

@@ -6,12 +6,12 @@
 Genome::Genome(const Color &color, const Colorset &familys, const Colorset &enemys) : 
     color(color), familys(familys), enemys(enemys) {}
 
-Patterns Genome::getPattern(const Color cellColor) const {
+Pattern Genome::getPattern(const Color cellColor) const {
     if (enemys.get(cellColor))
-        return Patterns::ENEMY;
+        return Pattern::ENEMY;
     else if (familys.get(cellColor))
-        return Patterns::FRIEND;
-    return Patterns::NONE;
+        return Pattern::FRIEND;
+    return Pattern::NONE;
 }
 
 std::ostream& operator<<(std::ostream& os, const Genome& g) {
