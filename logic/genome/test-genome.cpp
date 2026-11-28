@@ -1,4 +1,4 @@
-// g++ test_genome.cpp genome.cpp -o test_genome
+// g++ test-genome.cpp genome.cpp -o test-genome
 #include "genome.h"
 
 #include <iostream>
