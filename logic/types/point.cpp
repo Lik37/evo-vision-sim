@@ -11,11 +11,14 @@ Point::Point(int x) {
 }
 Point::Point() {}
 
-Point Point::operator+(const Point &other) const {
+Point Point::operator+(const Point& other) const {
     return Point(x + other.x, y + other.y);
 }
-Point Point::operator-(const Point &other) const {
+Point Point::operator-(const Point& other) const {
     return Point(x - other.x, y - other.y);
+}
+bool Point::operator==(const Point& other) const {
+    return (x == other.x) && (y == other.y);
 }
 
 void Point::set(int x, int y) {

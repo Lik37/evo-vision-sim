@@ -1,4 +1,4 @@
-// g++ genome-test.cpp genome.cpp -o genome-test
+// g++ test_genome.cpp genome.cpp -o test_genome
 #include "genome.h"
 
 #include <iostream>
@@ -168,8 +168,8 @@ GAMES
                                 size_t rj = randIndices[j];
                                 const Genome &parent2 = genomes[rj];
                                 
-                                if (parent1.getPattern(parent2.color) == Patterns::FRIEND &&
-                                    parent2.getPattern(parent1.color) == Patterns::FRIEND)
+                                if (parent1.getPattern(parent2.color) == Pattern::FRIEND &&
+                                    parent2.getPattern(parent1.color) == Pattern::FRIEND)
                                     {
                                         cout << ri << ". " << genomes[ri] << "\n";
                                         cout << rj << ". " << genomes[rj] << "\n";
@@ -249,19 +249,19 @@ GAMES
                         {
                             bool eated = false;
 
-                            if (enemy.getPattern(genomes[i].color) == Patterns::ENEMY) {
+                            if (enemy.getPattern(genomes[i].color) == Pattern::ENEMY) {
                                 switch (genomes[i].getPattern(enemy.color)) {
-                                    case Patterns::ENEMY:
+                                    case Pattern::ENEMY:
                                         if ( !(rand() % 5) ) { // 1 / 5
                                             eated = true;
                                         }
                                         break;
-                                    case Patterns::NONE:
+                                    case Pattern::NONE:
                                         if ( !(rand() % 2) ) { // 1 / 2
                                             eated = true;
                                         }
                                         break;
-                                    case Patterns::FRIEND:
+                                    case Pattern::FRIEND:
                                         if ( rand() % 3 ) { // 2 / 3
                                             eated = true;
                                         }
@@ -306,8 +306,8 @@ GAMES
                                 size_t rj = randIndices[j];
                                 const Genome &parent2 = genomes[rj];
                                 
-                                if (parent1.getPattern(parent2.color) == Patterns::FRIEND &&
-                                    parent2.getPattern(parent1.color) == Patterns::FRIEND)
+                                if (parent1.getPattern(parent2.color) == Pattern::FRIEND &&
+                                    parent2.getPattern(parent1.color) == Pattern::FRIEND)
                                     {
                                         cout << ri << ". " << genomes[ri] << "\n";
                                         cout << rj << ". " << genomes[rj] << "\n";

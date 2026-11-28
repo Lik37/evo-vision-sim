@@ -1,7 +1,7 @@
 #pragma once
 
-#include "color.h"
-#include "colorset.h"
+#include "../types/color.h"
+#include "../types/colorset.h"
 
 // #include <cstdint>
 // #include <bitset>

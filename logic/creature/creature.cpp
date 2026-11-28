@@ -1,7 +1,7 @@
 #include "creature.h"
 
-#include "color.h"
-#include "genome.h"
+#include "../types/color.h"
+#include "../genome/genome.h"
 
 
 // базовое существо

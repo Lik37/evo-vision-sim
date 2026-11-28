@@ -7,20 +7,22 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(SFML 3 COMPONENTS Graphics Window System REQUIRED)
 
-add_executable(evo-vision-sim 
-    main.cpp
-    logic/math.cpp
-    logic/color.cpp
-    logic/colorset.cpp
-    logic/genome.cpp
-    logic/creature.cpp
-)
-
-target_link_libraries(evo-vision-sim PRIVATE SFML::Graphics SFML::Window SFML::System)
-
 if(NOT EXISTS "${CMAKE_CURRENT_BINARY_DIR}/assets")
     file(CREATE_LINK 
         "${CMAKE_CURRENT_SOURCE_DIR}/assets" 
         "${CMAKE_CURRENT_BINARY_DIR}/assets" 
         SYMBOLIC)
 endif()
+
+add_executable(evo-vision-sim 
+    main.cpp
+    
+    logic/types/point.cpp
+    logic/types/color.cpp
+    logic/types/colorset.cpp
+
+    logic/genome/genome.cpp
+    logic/creature/creature.cpp
+)
+
+target_link_libraries(evo-vision-sim PRIVATE SFML::Graphics SFML::Window SFML::System)
