@@ -1,4 +1,4 @@
-// g++ test-genome.cpp genome.cpp -o test-genome
+// g++ test-genome.cpp genome.cpp ../types/color.cpp ../types/colorset.cpp -o test-genome
 #include "genome.h"
 
 #include <iostream>
