@@ -21,14 +21,14 @@ template <Order>
 class Creature
 {
 public:
-    uint16_t id;
+    // uint16_t ind;
     Genome genome;
     
     Point pos;
 
     uint16_t stamina;
 
-    Pattern look(Color color);
+    Relation look(Color color);
 };
 
 

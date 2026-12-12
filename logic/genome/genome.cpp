@@ -3,19 +3,21 @@
 #include <cstdlib>
 
 
-Genome::Genome(const Color &color, const Colorset &familys, const Colorset &enemys) : 
-    color(color), familys(familys), enemys(enemys) {}
+Genome::Genome(const Color &color, const Colorset &familys, const Colorset &enemys, const Colorset &foods) : 
+    color(color), friends(familys), enemys(enemys), foods(foods) {}
 
-Pattern Genome::getPattern(const Color cellColor) const {
+Relation Genome::getRelation(const Color cellColor) const {
     if (enemys.get(cellColor))
-        return Pattern::ENEMY;
-    else if (familys.get(cellColor))
-        return Pattern::FRIEND;
-    return Pattern::NONE;
+        return Relation::ENEMY;
+    else if (friends.get(cellColor))
+        return Relation::FRIEND;
+    else if (foods.get(cellColor))
+        return Relation::FOOD;
+    return Relation::NOTHING;
 }
 
 std::ostream& operator<<(std::ostream& os, const Genome& g) {
-    os << "c:" << g.color << " f:" << g.familys << " e:" << g.enemys;
+    os << "c:" << g.color << " f:" << g.friends << " e:" << g.enemys << " o:" << g.foods;
     return os;
 }
 
@@ -41,10 +43,11 @@ Genome mergeGenomes(const Genome &genome1, const Genome &genome2)
 {   
     Color newColor = (rand() % 2 ? genome1 : genome2).color;
 
-    Colorset newFamilys = mergeColorsets(genome1.familys, genome2.familys);
+    Colorset newFamilys = mergeColorsets(genome1.friends, genome2.friends);
+    Colorset newFoods = mergeColorsets(genome1.foods, genome2.foods);
     Colorset newEnemys = mergeColorsets(genome1.enemys, genome2.enemys);
   
-    return Genome(newColor, newFamilys, newEnemys);
+    return Genome(newColor, newFamilys, newEnemys, newFoods);
 }
 
 Color mutateColor(const Color &oldColor, const Color &min, const Color &max) 
@@ -112,14 +115,17 @@ Genome mutateGenome(const Genome &oldGenome, const Color &min, const Color &max)
 {
     if (rand() % 2) {
         // мутация цвета
-        return Genome(mutateColor(oldGenome.color, min, max), oldGenome.familys, oldGenome.enemys);
+        return Genome(mutateColor(oldGenome.color, min, max), oldGenome.friends, oldGenome.enemys,  oldGenome.foods);
     } 
     else {
-        // мутация зрения      
-        if (rand() % 2) {
-            return Genome(oldGenome.color, mutateColorset(oldGenome.familys, min, max), oldGenome.enemys);
+        // мутация зрения
+        auto randNum = rand() % 3;
+        if (randNum == 0) {
+            return Genome(oldGenome.color, mutateColorset(oldGenome.friends, min, max), oldGenome.enemys, oldGenome.foods);
+        } else if (randNum == 1) {
+            return Genome(oldGenome.color, oldGenome.friends, mutateColorset(oldGenome.enemys, min, max), oldGenome.foods);
         } else {
-            return Genome(oldGenome.color, oldGenome.familys, mutateColorset(oldGenome.enemys, min, max));
+            return Genome(oldGenome.color, oldGenome.friends, oldGenome.enemys, mutateColorset(oldGenome.foods, min, max));
         }
     }
 }

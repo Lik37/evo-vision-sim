@@ -5,12 +5,12 @@
 
 
 // базовое существо
-Pattern Creature::look(Color color) {
+Relation Creature::look(Color color) {
     return genome.getPattern(color);
 }
 
-// хищник
-MovePattern Predator::getMovePattern(Pattern pattern) {
+/* // хищник
+MovePattern Predator::getMovePattern(Relation pattern) {
     switch(pattern)
     {
     case Pattern::ENEMY:
@@ -25,7 +25,7 @@ MovePattern Predator::getMovePattern(Pattern pattern) {
 }
 
 // травоядное
-MovePattern Herbivore::getMovePattern(Pattern pattern) {
+MovePattern Herbivore::getMovePattern(Relation pattern) {
     switch(pattern)
     {
     case Pattern::ENEMY:
@@ -37,4 +37,4 @@ MovePattern Herbivore::getMovePattern(Pattern pattern) {
     case Pattern::NONE:
         return MovePattern::IGNORE;
     }
-}
+} */

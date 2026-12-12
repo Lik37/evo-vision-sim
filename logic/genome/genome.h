@@ -10,19 +10,20 @@
 #include <ostream>
 
 
-enum class Pattern { NONE, FRIEND, ENEMY };
+enum class Relation { NOTHING, FRIEND, ENEMY, FOOD };
 
 
 class Genome
 {
 public:
     Color color;
-    Colorset familys;
+    Colorset friends;
     Colorset enemys;
+    Colorset foods;
 
-    Genome(const Color& color, const Colorset& familys, const Colorset& enemys);
+    Genome(const Color& color, const Colorset& familys, const Colorset& enemys, const Colorset& foods);
 
-    Pattern getPattern(const Color cellColor) const;
+    Relation getRelation(const Color cellColor) const;
 };
 std::ostream& operator<<(std::ostream& os, const Genome& g);
 
