@@ -7,40 +7,41 @@
 #include <cstdint>
 
 enum class Order {
-    HERBIVORE, // хищник
-    PREDATOR // жертва
+    HERBIVORE, // травоядное
+    PREDATOR // хищник
 };
 
-enum class MovePattern {
-    IGNORE,
-    NEAR,
-    AWAY
+struct SpeciesConfig {
+    uint16_t maxStamina;
+    int viewRadius;
 };
 
-template <Order>
-class Creature
-{
+struct Berry {
+    Point pos = {0,0};
+    Color color = 0;
+
+    Berry() = default;
+    Berry(Point pos, Color color) : pos(pos), color(color) {}
+};
+
+class Creature {
 public:
-    // uint16_t ind;
-    Genome genome;
-    
-    Point pos;
+    Order order = Order::HERBIVORE;
+    Genome genome = Genome(Color(0), Colorset(), Colorset(), Colorset());
+    Point pos = {0,0};
+    uint16_t stamina = 0;
+    Point dir = {1, 0};
 
-    uint16_t stamina;
+    Creature() = default;
+    Creature(Order order, const Genome& genome, Point pos);
 
-    Relation look(Color color);
+    SpeciesConfig getConfig() const;
+    Relation look(Color color) const;
+    bool isNear(Point other) const;
+
+    void updateDirTo(Point target, bool away);
+    void updateWanderDir();
+
+    bool canEat() const;
+    bool canReproduce() const;
 };
-
-
-// class Predator : Creature // хищник
-// {
-// public:
-//     MovePattern getMovePattern(Pattern pattern);
-// };
-
-
-// class Herbivore : Creature // травоядное
-// {
-// public:
-//     MovePattern getMovePattern(Pattern pattern);
-// };
