@@ -23,6 +23,7 @@ add_executable(evo-vision-sim
 
     logic/genome/genome.cpp
     logic/creature/creature.cpp
+    logic/world/world.cpp
 )
 
 target_link_libraries(evo-vision-sim PRIVATE SFML::Graphics SFML::Window SFML::System)
