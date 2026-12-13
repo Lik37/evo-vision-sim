@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <ostream>
 
@@ -12,6 +13,7 @@ public:
     Color(uint8_t hue);
 
     uint8_t getHue() const;
+    std::array<uint8_t, 3> toRGB() const;
 
     bool operator==(const Color& other) const;
     bool operator!=(const Color& other) const;
