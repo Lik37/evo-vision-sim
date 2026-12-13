@@ -82,6 +82,36 @@ public:
         addBuff_.clear();
     }
 
+    // применить все добавления и вернуть индексы вставленных элементов
+    std::vector<size_t> applyIndexed() {
+        std::vector<size_t> inds;
+        inds.reserve(addBuff_.size());
+
+        for (const auto& newObj : addBuff_) {
+            if (!graves_.empty()) {
+                size_t ind = graves_.back();
+                graves_.pop_back();
+
+                items_[ind] = newObj;
+                alive_[ind] = 1;
+                inds.push_back(ind);
+            } else {
+                if (items_.size() == items_.capacity()) { // ресайз
+                    std::unique_lock<std::shared_mutex> resizeLock(resizeMutex_);
+                    size_t newCap = items_.capacity() == 0 ? SIZE_DEFAULT : items_.capacity() * 2;
+                    items_.reserve(newCap);
+                    alive_.reserve(newCap);
+                }
+                size_t ind = items_.size();
+                items_.push_back(newObj);
+                alive_.push_back(1);
+                inds.push_back(ind);
+            }
+        }
+        addBuff_.clear();
+        return inds;
+    }
+
     void clear() {
         std::unique_lock<std::shared_mutex> resizeLock(resizeMutex_);
         items_.clear();
