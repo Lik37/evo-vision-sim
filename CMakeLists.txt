@@ -17,13 +17,15 @@ endif()
 add_executable(evo-vision-sim 
     main.cpp
     
-    logic/types/point.cpp
-    logic/types/color.cpp
-    logic/types/colorset.cpp
+    simulation/types/point.cpp
+    simulation/types/color.cpp
+    simulation/types/colorset.cpp
 
-    logic/genome/genome.cpp
-    logic/creature/creature.cpp
-    logic/world/world.cpp
+    simulation/genome/genome.cpp
+    simulation/creature/creature.cpp
+    simulation/world/world.cpp
 )
 
 target_link_libraries(evo-vision-sim PRIVATE SFML::Graphics SFML::Window SFML::System)
+
+target_include_directories(evo-vision-sim PRIVATE ${CMAKE_SOURCE_DIR})
