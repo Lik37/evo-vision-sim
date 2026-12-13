@@ -16,7 +16,7 @@ endif()
 
 add_executable(evo-vision-sim 
     main.cpp
-    
+
     simulation/types/point.cpp
     simulation/types/color.cpp
     simulation/types/colorset.cpp
@@ -24,6 +24,8 @@ add_executable(evo-vision-sim
     simulation/genome/genome.cpp
     simulation/creature/creature.cpp
     simulation/world/world.cpp
+
+    graphics/render.cpp
 )
 
 target_link_libraries(evo-vision-sim PRIVATE SFML::Graphics SFML::Window SFML::System)
