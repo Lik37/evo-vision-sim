@@ -12,7 +12,7 @@ namespace {
     constexpr long long MAX_WORLD_SIDE = 10000;
     constexpr long long MAX_SPAWN_BATCH = 50000;
     constexpr int MAX_STEPS_PER_CALL = 10000;
-    constexpr int MAX_TPS = 5000;
+    constexpr int MAX_TPS = 10000;
     constexpr int MAX_HUE_VAL = 255;
 
     long long readIntInRange(std::istringstream& iss, long long minVal, long long maxVal, const char* errMsg) {
@@ -22,6 +22,15 @@ namespace {
         }
         return val;
     }
+
+    double readDoubleInRange(std::istringstream& iss, double minVal, double maxVal, const char* errMsg) {
+        double val = 0.0;
+        if (!(iss >> val) || !std::isfinite(val) || val < minVal || val > maxVal) {
+            throw std::invalid_argument(errMsg);
+        }
+        return val;
+    }
+
 
     int readOptionalIntInRange(std::istringstream& iss, int defaultVal, int minVal, int maxVal, const char* errMsg) {
         long long val = 0;
@@ -459,11 +468,13 @@ void Terminal::runSession(Simulator& sim, Renderer& renderer) {
                 }
 
                 case SessionCmd::SPEED: {
-                    int tps = static_cast<int>(readIntInRange(iss, 1, MAX_TPS, "скорость должна быть от 1 до 5000: speed <tps>"));
+                    double tps = readDoubleInRange(iss, 0.01, MAX_TPS, "скорость должна быть от 0.01 до 10000: speed <tps>");
                     sim.setTickRate(tps);
                     std::cout << "Скорость: " << tps << " тактов/сек.\n";
                     break;
                 }
+
+
 
                 case SessionCmd::SPAWN:
                     handleSpawn(sim, iss);

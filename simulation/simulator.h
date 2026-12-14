@@ -10,7 +10,7 @@ private:
     World world_;
     bool running_ = false;
     bool paused_ = false;
-    int tickDelayMs_ = 50; // задержка между тактами (20 тиков/сек по умолчанию)
+    int tickDelayUs_ = 50000; // задержка между тактами (20 тиков/сек по умолчанию)
 
     mutable std::mutex simMutex_;
 
@@ -29,7 +29,7 @@ public:
     // управление скоростью
     void freeze(bool state);
     bool isFrozen() const;
-    void setTickRate(int ticksPerSec);
+    void setTickRate(double ticksPerSec);
     void singleStep();
 
     // потокобезопасные команды изменения мира

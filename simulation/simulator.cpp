@@ -7,8 +7,8 @@
 
 
 namespace {
-    constexpr int WAIT_DELAY_MS = 50;
-    constexpr int MS_PER_SEC = 1000;
+    constexpr int WAIT_DELAY_US = 50000;
+    constexpr double US_PER_SEC = 1000000.0;
 
     std::pair<size_t, size_t> readWorldHeader(std::ifstream& file, const std::string& filename) {
         if (!file.is_open()) {
@@ -47,18 +47,18 @@ void Simulator::run() {
     }
 
     while (true) {
-        int delay = WAIT_DELAY_MS;
+        int delay = WAIT_DELAY_US;
 
         {
             std::lock_guard<std::mutex> lock(simMutex_);
             if (!running_) break;
             if (!paused_) {
-                delay = tickDelayMs_;
+                delay = tickDelayUs_;
                 world_.step();
             }
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+        std::this_thread::sleep_for(std::chrono::microseconds(delay));
     }
 }
 
@@ -77,12 +77,12 @@ bool Simulator::isFrozen() const {
     return paused_;
 }
 
-void Simulator::setTickRate(int ticksPerSec) {
-    if (ticksPerSec <= 0) {
-        throw std::invalid_argument("Скорость симуляции должна быть больше 0");
+void Simulator::setTickRate(double ticksPerSec) {
+    if (ticksPerSec <= 0.0 || ticksPerSec > 10000.0) {
+        throw std::invalid_argument("Скорость симуляции должна быть от 0.1 до 10000");
     }
     std::lock_guard<std::mutex> lock(simMutex_);
-    tickDelayMs_ = MS_PER_SEC / ticksPerSec;
+    tickDelayUs_ = std::max(50, static_cast<int>(US_PER_SEC / ticksPerSec));
 }
 
 void Simulator::singleStep() {
