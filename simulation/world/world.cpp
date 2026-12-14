@@ -350,3 +350,18 @@ void World::loadBody(std::ifstream& file) {
 
     syncNewObjects_();
 }
+
+PosCell World::getCell(Point pos) const {
+    if (!inBounds(pos, width_, height_)) {
+        throw std::out_of_range("Координата вне границ мира");
+    }
+    return posGrid_[toGridInd(pos, width_)];
+}
+
+Berry World::getBerry(size_t ind) const {
+    if (ind >= allBerries_.size() || !allBerries_.isAlive(ind)) {
+        throw std::out_of_range("Ягода с указанным индексом не существует");
+    }
+    return allBerries_[ind];
+}
+

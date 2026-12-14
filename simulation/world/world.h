@@ -55,6 +55,9 @@ public:
     size_t getWidth() const { return width_; }
     size_t getHeight() const { return height_; }
     size_t getTicks() const { return cntTicks_; }
+    
+    PosCell getCell(Point pos) const;
+    Berry getBerry(size_t ind) const;
 
     CreaturePool<Creature>::RenderGuard getCreaturesRender() const {
         return allCreatures_.getRenderGuard();

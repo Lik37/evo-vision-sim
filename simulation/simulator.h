@@ -38,6 +38,9 @@ public:
     void kill(size_t ind);
     Creature get(size_t ind) const;
     void clear();
+    PosCell getCell(Point pos) const;
+    Berry getBerry(size_t ind) const;
+
 
     // для рендера
     size_t getWidth() const { return world_.getWidth(); }

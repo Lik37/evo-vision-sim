@@ -6,6 +6,7 @@
 #include <string>
 #include <cstdlib>
 #include <stdexcept>
+#include <vector>
 
 namespace {
     constexpr long long MAX_WORLD_SIDE = 10000;
@@ -36,7 +37,7 @@ namespace {
 
     constexpr uint8_t DEFAULT_BERRY_HUE = 85;
     constexpr uint8_t VIEW_RANGE = 25;
-    constexpr int MAX_SPAWN_TRY = 4;
+    constexpr int MAX_SPAWN_TRY = 8;
 
     Genome makeGenomeWithHue(uint8_t selfHue, uint8_t foodHue, uint8_t enemyHue) {
         Colorset friends({{Color(selfHue), Color(selfHue)}});
@@ -60,7 +61,7 @@ namespace {
 
 
     void printMenuHelp() {
-        std::cout << "\n=== EvoVisionSim: Главное меню ===\n"
+        std::cout << "\n=== EvoVisionSim === Главное меню ===\n"
                   << "  new <width> <height>  - создать новый пустой мир\n"
                   << "  load <filename>       - загрузить мир из бинарного файла\n"
                   << "  start                 - запустить окно и потоки симуляции\n"
@@ -69,23 +70,67 @@ namespace {
     }
 
     void printSessionHelp() {
-        std::cout << "\n=== Команды симуляции ===\n"
-                  << "  help                                   - показать эту справку\n"
-                  << "  pause / freeze                         - поставить симуляцию на паузу\n"
-                  << "  resume / unfreeze                      - продолжить симуляцию\n"
-                  << "  step [n]                               - выполнить 1 (или n) тактов\n"
-                  << "  speed <tps>                            - установить скорость (тиков/сек)\n"
-                  << "  spawn herb <x> <y> [hue]               - добавить травоядное\n"
-                  << "  spawn pred <x> <y> [hue]               - добавить хищника\n"
-                  << "  spawn berry <x> <y> [hue]              - добавить ягоду\n"
-                  << "  fill <herb_cnt> <pred_cnt> <berry_cnt> - заполнить мир случайно\n"
-                  << "  kill <ind>                             - удалить существо по индексу\n"
-                  << "  info <ind>                             - информация о существе по индексу\n"
-                  << "  clear                                  - очистить мир\n"
-                  << "  save <filename>                        - сохранить мир в файл\n"
-                  << "  load <filename>                        - (недоступно во время сессии)\n"
-                  << "  stop / end                             - завершить сессию и вернуться в меню\n\n";
+        std::cout << "\n=== EvoVisionSim === Команды симуляции ===\n"
+                  << "  help                                        - показать эту справку\n"
+                  << "  pause / freeze                              - поставить симуляцию на паузу\n"
+                  << "  resume / unfreeze                           - продолжить симуляцию\n"
+                  << "  step [n]                                    - выполнить 1 (или n) тактов\n"
+                  << "  speed <tps>                                 - установить скорость (тиков/сек)\n"
+                  << "  spawn <herb|pred|berry> [x|- y|- [hue]]     - добавить сущность\n"
+                  << "  spawn <herb|pred> <x|-> <y|-> <hue> <fr> <en> <fd> - сущность с колорсетами\n"
+                  << "  fill <herb_cnt> <pred_cnt> <berry_cnt>      - заполнить мир случайно\n"
+                  << "  find <x> <y>                                - найти объект по координатам\n"
+                  << "  info <ind>                                  - подробная информация по индексу\n"
+                  << "  list [n] [herb|pred] [pos] [stamina] [genome|color|friends|enemys|foods]\n"
+                  << "                                              - сводка о живих существах\n"
+                  << "  kill <ind>                                  - удалить существо по индексу\n"
+                  << "  clear                                       - очистить мир\n"
+                  << "  save <filename>                             - сохранить мир в бинарный файл\n"
+                  << "  stop / end                                  - завершить сессию и вернуться в меню\n\n";
     }
+
+
+    void printCreatureDetails(size_t ind, const Creature& c) {
+        const char* species = (c.order == Order::PREDATOR) ? "Хищник" : "Травоядное";
+        std::cout << "Существо [" << ind << "]: " << species
+                  << ", pos=(" << c.pos.x << ", " << c.pos.y << ")"
+                  << ", stamina=" << c.stamina << "/" << c.getConfig().maxStamina
+                  << ", color=" << c.genome.color
+                  << ", friends=" << c.genome.friends
+                  << ", enemys=" << c.genome.enemys
+                  << ", foods=" << c.genome.foods << "\n";
+    }
+
+
+
+    Colorset parseColorsetArg(const std::string& token) {
+        if (token == "-") {
+            return Colorset();
+        }
+        std::vector<std::pair<Color, Color>> areas;
+        std::istringstream ss(token);
+        std::string part;
+
+        while (std::getline(ss, part, ',')) {
+            if (part.empty()) continue;
+            size_t dash = part.find('-');
+            if (dash == std::string::npos) {
+                long long val = std::stoll(part);
+                if (val < 0 || val > MAX_HUE_VAL) throw std::invalid_argument("цвет должен быть 0..255");
+                Color c(static_cast<uint8_t>(val));
+                areas.push_back({c, c});
+            } else {
+                long long a = std::stoll(part.substr(0, dash));
+                long long b = std::stoll(part.substr(dash + 1));
+                if (a < 0 || a > MAX_HUE_VAL || b < 0 || b > MAX_HUE_VAL || a > b) {
+                    throw std::invalid_argument("некорректный диапазон цвета (ожидается min-max в пределах 0..255)");
+                }
+                areas.push_back({Color(static_cast<uint8_t>(a)), Color(static_cast<uint8_t>(b))});
+            }
+        }
+        return Colorset(areas);
+    }
+
 
     void handleFill(Simulator& sim, std::istringstream& iss) {
         size_t hCnt = static_cast<size_t>(readIntInRange(iss, 0, MAX_SPAWN_BATCH, "количество травоядных должно быть от 0 до 50000"));
@@ -123,17 +168,206 @@ namespace {
 
     void handleInfo(const Simulator& sim, std::istringstream& iss) {
         size_t ind = static_cast<size_t>(readIntInRange(iss, 0, MAX_WORLD_SIDE * MAX_WORLD_SIDE, "некорректный индекс существа: info <ind>"));
-        
         Creature c = sim.get(ind);
-        const char* species = (c.order == Order::PREDATOR) ? "Хищник" : "Травоядное";
-        int hueVal = static_cast<int>(c.genome.color.getHue());
-
-        std::cout << "Существо [" << ind << "]: " << species
-                  << ", pos=(" << c.pos.x << ", " << c.pos.y << ")"
-                  << ", stamina=" << c.stamina << "/" << c.getConfig().maxStamina
-                  << ", hue=" << hueVal << "\n";
+        printCreatureDetails(ind, c);
     }
 
+    void handleSpawn(Simulator& sim, std::istringstream& iss) {
+        std::string type;
+        if (!(iss >> type)) {
+            throw std::invalid_argument("формат: spawn <herb|pred|berry> [<x|-> <y|-> [hue] [friends enemys foods]]");
+        }
+
+        std::string xStr, yStr;
+        bool randX = true, randY = true;
+        long long xVal = 0, yVal = 0;
+
+        if (iss >> xStr) {
+            if (xStr != "-") {
+                randX = false;
+                try {
+                    xVal = std::stoll(xStr);
+                } catch (...) {
+                    throw std::invalid_argument("некорректная координата X");
+                }
+                if (xVal < 0 || xVal >= static_cast<long long>(sim.getWidth())) {
+                    throw std::invalid_argument("координата X вне границ мира");
+                }
+            }
+            if (!(iss >> yStr)) {
+                throw std::invalid_argument("укажите обе координаты или '-' (например: spawn herb 10 -)");
+            }
+            if (yStr != "-") {
+                randY = false;
+                try {
+                    yVal = std::stoll(yStr);
+                } catch (...) {
+                    throw std::invalid_argument("некорректная координата Y");
+                }
+                if (yVal < 0 || yVal >= static_cast<long long>(sim.getHeight())) {
+                    throw std::invalid_argument("координата Y вне границ мира");
+                }
+            }
+        }
+
+        int hueInput = readOptionalIntInRange(iss, -1, 0, MAX_HUE_VAL, "оттенок hue должен быть от 0 до 255");
+
+        std::string fStr, eStr, fdStr;
+        bool hasCustomSets = false;
+        Colorset customFriends, customEnemys, customFoods;
+        if (iss >> fStr) {
+            if (!(iss >> eStr >> fdStr)) {
+                throw std::invalid_argument("укажите 3 колорсета: <friends> <enemys> <foods> (или '-' для пустого)");
+            }
+            customFriends = parseColorsetArg(fStr);
+            customEnemys = parseColorsetArg(eStr);
+            customFoods = parseColorsetArg(fdStr);
+            hasCustomSets = true;
+        }
+
+        auto spawnAt = [&](Point pos) {
+            if (type == "herb") {
+                uint8_t hue = (hueInput >= 0) ? static_cast<uint8_t>(hueInput) : static_cast<uint8_t>(std::rand() % 256);
+                Genome gen = hasCustomSets
+                    ? Genome(Color(hue), customFriends, customEnemys, customFoods)
+                    : (
+                        (hueInput >= 0) 
+                        ? makeGenomeWithHue(hue, DEFAULT_BERRY_HUE, static_cast<uint8_t>(std::rand() % 256))
+                        : makeRandomHerbGenome());
+                sim.spawn(Creature(Order::HERBIVORE, gen, pos));
+            
+            } else if (type == "pred") {
+                uint8_t hue = (hueInput >= 0) ? static_cast<uint8_t>(hueInput) : static_cast<uint8_t>(std::rand() % 256);
+                Genome gen = hasCustomSets
+                    ? Genome(Color(hue), customFriends, customEnemys, customFoods)
+                    : (
+                        (hueInput >= 0) 
+                        ? makeGenomeWithHue(hue, static_cast<uint8_t>(std::rand() % 256), static_cast<uint8_t>(std::rand() % 256))
+                        : makeRandomPredGenome());
+                sim.spawn(Creature(Order::PREDATOR, gen, pos));
+
+            } else if (type == "berry") {
+                if (hasCustomSets) throw std::invalid_argument("у ягоды нет колорсетов");
+                uint8_t hue = (hueInput >= 0) ? static_cast<uint8_t>(hueInput) : DEFAULT_BERRY_HUE;
+                sim.spawn(Berry(pos, Color(hue)));
+            
+            } else {
+                throw std::invalid_argument("тип должен быть herb, pred или berry");
+            }
+        };
+
+        int tries = (!randX && !randY) ? 1 : MAX_SPAWN_TRY;
+        for (int t = 0; t < tries; ++t) {
+            int px = randX ? (std::rand() % static_cast<int>(sim.getWidth())) : static_cast<int>(xVal);
+            int py = randY ? (std::rand() % static_cast<int>(sim.getHeight())) : static_cast<int>(yVal);
+            Point pos(px, py);
+            try {
+                spawnAt(pos);
+                std::cout << "Добавлен '" << type << "' в (" << px << ", " << py << ").\n";
+                return;
+            } catch (const std::invalid_argument&) {
+                throw;
+            } catch (...) {
+                if (tries == 1) throw;
+            }
+        }
+        throw std::runtime_error("не удалось найти свободную клетку");
+    }
+
+    void handleFind(const Simulator& sim, std::istringstream& iss) {
+        long long x = readIntInRange(iss, 0, static_cast<long long>(sim.getWidth()) - 1, "координата X вне границ мира");
+        long long y = readIntInRange(iss, 0, static_cast<long long>(sim.getHeight()) - 1, "координата Y вне границ мира");
+
+        Point pos(static_cast<int>(x), static_cast<int>(y));
+        PosCell cell = sim.getCell(pos);
+
+        if (cell.type == PosCell::CellType::EMPTY) {
+            std::cout << "Клетка (" << x << ", " << y << ") пуста.\n";
+        } else if (cell.type == PosCell::CellType::BERRY) {
+            Berry b = sim.getBerry(cell.ind);
+            std::cout << "Ягода [" << cell.ind << "]: pos=(" << b.pos.x << ", " << b.pos.y
+                      << "), color=" << b.color << "\n";
+        } else {
+            Creature c = sim.get(cell.ind);
+            printCreatureDetails(cell.ind, c);
+        }
+    }
+
+    void handleList(const Simulator& sim, std::istringstream& iss) {
+        bool showHerb = true;
+        bool showPred = true;
+        bool showPos = false;
+        bool showStamina = false;
+        bool showColor = false;
+        bool showFriends = false;
+        bool showEnemys = false;
+        bool showFoods = false;
+        long long limit = -1;
+
+        std::string token;
+        while (iss >> token) {
+            if (token == "herb") showPred = false;
+            else if (token == "pred") showHerb = false;
+            else if (token == "pos") showPos = true;
+            else if (token == "stamina") showStamina = true;
+            else if (token == "color") showColor = true;
+            else if (token == "friends") showFriends = true;
+            else if (token == "enemys") showEnemys = true;
+            else if (token == "foods") showFoods = true;
+            else if (token == "genome") {
+                showColor = showFriends = showEnemys = showFoods = true;
+            } else {
+                try {
+                    long long n = std::stoll(token);
+                    if (n < 0) throw std::invalid_argument("количество N не может быть отрицательным");
+                    limit = n;
+                } catch (...) {
+                    throw std::invalid_argument("неизвестный параметр list: " + token);
+                }
+            }
+        }
+
+        auto creatures = sim.getCreaturesRender();
+        auto berries = sim.getBerriesRender();
+
+        size_t totalHerb = 0;
+        size_t totalPred = 0;
+        long long printed = 0;
+
+        for (size_t ind = 0; ind < creatures.size(); ++ind) {
+            if (!creatures.isAlive(ind)) continue;
+            const Creature& c = creatures[ind];
+
+            if (c.order == Order::HERBIVORE) totalHerb++;
+            else totalPred++;
+
+            if (c.order == Order::HERBIVORE && !showHerb) continue;
+            if (c.order == Order::PREDATOR && !showPred) continue;
+            if (limit >= 0 && printed >= limit) continue;
+
+            std::cout << "[" << ind << "] " << (c.order == Order::PREDATOR ? "Хищник" : "Травоядное");
+            if (showPos) std::cout << " pos=(" << c.pos.x << ", " << c.pos.y << ")";
+            if (showStamina) std::cout << " stamina=" << c.stamina << "/" << c.getConfig().maxStamina;
+            if (showColor) std::cout << " color=" << c.genome.color;
+            if (showFriends) std::cout << " friends=" << c.genome.friends;
+            if (showEnemys) std::cout << " enemys=" << c.genome.enemys;
+            if (showFoods) std::cout << " foods=" << c.genome.foods;
+            std::cout << "\n";
+            printed++;
+        }
+
+        size_t totalBerries = 0;
+        for (size_t ind = 0; ind < berries.size(); ++ind) {
+            if (berries.isAlive(ind)) totalBerries++;
+        }
+
+
+        std::cout << "--- Показано: " << printed
+                  << " | Всего в мире (такт " << sim.getTicks() << "): "
+                  << "травоядных=" << totalHerb
+                  << ", хищников=" << totalPred
+                  << ", ягод=" << totalBerries << " ---\n";
+    }
 }
 
 std::unique_ptr<Simulator> Terminal::runMainMenu() {
@@ -225,41 +459,16 @@ void Terminal::runSession(Simulator& sim, Renderer& renderer) {
                 }
 
                 case SessionCmd::SPEED: {
-                    int tps = static_cast<int>(readIntInRange(iss, 1, MAX_TPS, "скорость должна быть от 1 до 1000: speed <tps>"));
+                    int tps = static_cast<int>(readIntInRange(iss, 1, MAX_TPS, "скорость должна быть от 1 до 5000: speed <tps>"));
                     sim.setTickRate(tps);
                     std::cout << "Скорость: " << tps << " тактов/сек.\n";
-                }
-
-                case SessionCmd::SPAWN: {
-                    std::string type;
-                    if (!(iss >> type)) {
-                        throw std::invalid_argument("формат: spawn <herb|pred|berry> <x> <y> [hue]");
-                    }
-                    long long x = readIntInRange(iss, 0, static_cast<long long>(sim.getWidth()) - 1, "координата X вне границ мира");
-                    long long y = readIntInRange(iss, 0, static_cast<long long>(sim.getHeight()) - 1, "координата Y вне границ мира");
-                    int hueInput = readOptionalIntInRange(iss, -1, 0, MAX_HUE_VAL, "оттенок hue должен быть от 0 до 255");
-
-                    Point pos(static_cast<int>(x), static_cast<int>(y));
-                    if (type == "herb") {
-                        Genome gen = (hueInput >= 0)
-                            ? makeGenomeWithHue(static_cast<uint8_t>(hueInput), DEFAULT_BERRY_HUE, static_cast<uint8_t>(std::rand() % 256))
-                            : makeRandomHerbGenome();
-                        sim.spawn(Creature(Order::HERBIVORE, gen, Point(x, y)));
-                    } else if (type == "pred") {
-                        Genome gen = (hueInput >= 0)
-                            ? makeGenomeWithHue(static_cast<uint8_t>(hueInput), static_cast<uint8_t>(std::rand() % 256), static_cast<uint8_t>(std::rand() % 256))
-                            : makeRandomPredGenome();
-                        sim.spawn(Creature(Order::PREDATOR, gen, Point(x, y)));
-                    } else if (type == "berry") {
-                        uint8_t hue = (hueInput >= 0) ? static_cast<uint8_t>(hueInput) : DEFAULT_BERRY_HUE;
-                        sim.spawn(Berry(Point(x, y), Color(hue)));
-                    } else {
-                        throw std::invalid_argument("тип должен быть herb, pred или berry");
-                    }
-
-                    std::cout << "Добавлен '" << type << "' в (" << x << ", " << y << ").\n";
                     break;
                 }
+
+                case SessionCmd::SPAWN:
+                    handleSpawn(sim, iss);
+                    break;
+
 
                 case SessionCmd::FILL:
                     handleFill(sim, iss);
@@ -274,6 +483,14 @@ void Terminal::runSession(Simulator& sim, Renderer& renderer) {
 
                 case SessionCmd::INFO:
                     handleInfo(sim, iss);
+                    break;
+
+                case SessionCmd::FIND:
+                    handleFind(sim, iss);
+                    break;
+
+                case SessionCmd::LIST:
+                    handleList(sim, iss);
                     break;
 
                 case SessionCmd::CLEAR:

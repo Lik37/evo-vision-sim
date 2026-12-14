@@ -119,3 +119,14 @@ void Simulator::save(const std::string& filename) const {
     std::lock_guard<std::mutex> lock(simMutex_);
     world_.saveToFile(filename);
 }
+
+PosCell Simulator::getCell(Point pos) const {
+    std::lock_guard<std::mutex> lock(simMutex_);
+    return world_.getCell(pos);
+}
+
+Berry Simulator::getBerry(size_t ind) const {
+    std::lock_guard<std::mutex> lock(simMutex_);
+    return world_.getBerry(ind);
+}
+
