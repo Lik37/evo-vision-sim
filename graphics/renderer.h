@@ -2,12 +2,14 @@
 
 #include "simulation/simulator.h"
 #include <SFML/Graphics.hpp>
+#include <atomic>
 
 class Renderer {
 private:
     const Simulator& sim_;
     sf::RenderWindow window_;
     sf::View worldView_;
+    std::atomic<bool> doClose_{false};
 
     float scale_ = 1.0f;
     bool showGrid_ = false;
@@ -24,4 +26,6 @@ public:
     explicit Renderer(const Simulator& simulator);
 
     void run();
+
+    void close() { doClose_.store(true); }
 };

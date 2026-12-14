@@ -78,9 +78,15 @@ void Renderer::clampViewCenter_() {
 }
 
 void Renderer::processEvents_() {
+    if (doClose_.load()) {
+        window_.close();
+        return;
+    }
+
     while (const std::optional event = window_.pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
-            window_.close();
+            // window_.close();
+            ; // ДОБАВИТЬ ВЫВОД ТЕКСТА
         } else if (event->is<sf::Event::Resized>()) {
             updateViewSize_();
         } else if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>()) {
