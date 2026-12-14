@@ -3,11 +3,37 @@
 #include <thread>
 #include <chrono>
 #include <stdexcept>
+#include <utility>
 
 
 namespace {
     constexpr int WAIT_DELAY_MS = 50;
     constexpr int MS_PER_SEC = 1000;
+
+    std::pair<size_t, size_t> readWorldHeader(std::ifstream& file, const std::string& filename) {
+        if (!file.is_open()) {
+            throw std::runtime_error("Не удалось открыть файл: " + filename);
+        }
+        size_t w = 0;
+        size_t h = 0;
+        file.read(reinterpret_cast<char*>(&w), sizeof(w));
+        file.read(reinterpret_cast<char*>(&h), sizeof(h));
+        if (!file || w == 0 || h == 0) {
+            throw std::runtime_error("Некорректные размеры мира в файле");
+        }
+        return {w, h};
+    }
+}
+
+Simulator::Simulator(const std::string& filename)
+    : Simulator(std::ifstream(filename, std::ios::binary), filename) {}
+
+Simulator::Simulator(std::ifstream&& file, const std::string& filename)
+    : Simulator(readWorldHeader(file, filename), file) {}
+
+Simulator::Simulator(std::pair<size_t, size_t> dims, std::ifstream& file)
+    : world_(dims.first, dims.second) {
+    world_.loadBody(file);
 }
 
 

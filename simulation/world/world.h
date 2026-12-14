@@ -63,4 +63,7 @@ public:
     CreaturePool<Berry>::RenderGuard getBerriesRender() const {
         return allBerries_.getRenderGuard();
     }
+
+    void saveToFile(const std::string& filename) const;
+    void loadBody(std::ifstream& file);
 };

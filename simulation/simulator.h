@@ -3,6 +3,7 @@
 #include "world/world.h"
 #include <mutex>
 #include <cstddef>
+#include <fstream>
 
 class Simulator {
 private:
@@ -13,8 +14,12 @@ private:
 
     mutable std::mutex simMutex_;
 
+    Simulator(std::ifstream&& file, const std::string& filename);
+    Simulator(std::pair<size_t, size_t> dims, std::ifstream& file);
+
 public:
     Simulator(size_t width, size_t height);
+    explicit Simulator(const std::string& filename);
 
     // цикл потока симуляции
     void run();

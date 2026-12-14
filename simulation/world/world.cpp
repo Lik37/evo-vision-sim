@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <array>
+#include <fstream>
 
 namespace {
     constexpr double BERRY_SPAWN_CHANCE = 0.0001; // шанс появления ягоды на клетку за такт
@@ -285,4 +286,67 @@ Creature World::get(size_t ind) const {
         throw std::out_of_range("Существо с указанным индексом не существует");
     }
     return allCreatures_[ind];
+}
+
+// файлы
+void World::saveToFile(const std::string& filename) const {
+    std::ofstream file(filename, std::ios::binary);
+    if (!file.is_open()) {
+        throw std::runtime_error("Не удалось открыть файл для записи: " + filename);
+    }
+
+    size_t aliveCreatures = allCreatures_.aliveCnt();
+    size_t aliveBerries = allBerries_.aliveCnt();
+
+    file.write(reinterpret_cast<const char*>(&width_), sizeof(width_));
+    file.write(reinterpret_cast<const char*>(&height_), sizeof(height_));
+    file.write(reinterpret_cast<const char*>(&cntTicks_), sizeof(cntTicks_));
+    file.write(reinterpret_cast<const char*>(&aliveCreatures), sizeof(aliveCreatures));
+    file.write(reinterpret_cast<const char*>(&aliveBerries), sizeof(aliveBerries));
+
+    for (size_t ind = 0; ind < allCreatures_.size(); ++ind) {
+        if (allCreatures_.isAlive(ind)) {
+            file.write(reinterpret_cast<const char*>(&allCreatures_[ind]), sizeof(Creature));
+        }
+    }
+
+    for (size_t ind = 0; ind < allBerries_.size(); ++ind) {
+        if (allBerries_.isAlive(ind)) {
+            file.write(reinterpret_cast<const char*>(&allBerries_[ind]), sizeof(Berry));
+        }
+    }
+}
+
+void World::loadBody(std::ifstream& file) {
+    clear();
+
+    size_t ticks = 0;
+    size_t creaturesCnt = 0;
+    size_t berriesCnt = 0;
+
+    file.read(reinterpret_cast<char*>(&ticks), sizeof(ticks));
+    file.read(reinterpret_cast<char*>(&creaturesCnt), sizeof(creaturesCnt));
+    file.read(reinterpret_cast<char*>(&berriesCnt), sizeof(berriesCnt));
+
+    if (!file) {
+        throw std::runtime_error("Повреждённый заголовок файла сохранения");
+    }
+
+    cntTicks_ = ticks;
+
+    for (size_t i = 0; i < creaturesCnt; ++i) {
+        Creature c;
+        file.read(reinterpret_cast<char*>(&c), sizeof(Creature));
+        if (!file) throw std::runtime_error("Ошибка чтения существа из файла");
+        placeCreature_(c);
+    }
+
+    for (size_t i = 0; i < berriesCnt; ++i) {
+        Berry b;
+        file.read(reinterpret_cast<char*>(&b), sizeof(Berry));
+        if (!file) throw std::runtime_error("Ошибка чтения ягоды из файла");
+        placeBerry_(b);
+    }
+
+    syncNewObjects_();
 }
