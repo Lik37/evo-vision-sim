@@ -119,8 +119,6 @@ void World::syncNewObjects_() {
 }
 
 void World::step() {
-    std::lock_guard<std::mutex> lock(iterMutex_);
-
     size_t cnt = allCreatures_.size();
     needMove_.assign(cnt, false);
 
@@ -234,7 +232,6 @@ void World::step() {
 }
 
 void World::clear() {
-    std::lock_guard<std::mutex> lock(iterMutex_);
     allCreatures_.clear();
     allBerries_.clear();
     std::fill(posGrid_.begin(), posGrid_.end(), PosCell{PosCell::CellType::EMPTY, 0});
@@ -242,7 +239,6 @@ void World::clear() {
 }
 
 void World::spawn(const Creature& creature) {
-    std::lock_guard<std::mutex> lock(iterMutex_);
     if (!inBounds(creature.pos, width_, height_)) {
         throw std::out_of_range("Координата существа вне границ мира");
     }
@@ -254,7 +250,6 @@ void World::spawn(const Creature& creature) {
 }
 
 void World::spawn(const Berry& berry) {
-    std::lock_guard<std::mutex> lock(iterMutex_);
     if (!inBounds(berry.pos, width_, height_)) {
         throw std::out_of_range("Координата ягоды вне границ мира");
     }
@@ -266,7 +261,6 @@ void World::spawn(const Berry& berry) {
 }
 
 void World::kill(size_t ind) {
-    std::lock_guard<std::mutex> lock(iterMutex_);
     if (ind >= allCreatures_.size() || !allCreatures_.isAlive(ind)) {
         throw std::out_of_range("Существо с указанным индексом не существует");
     }
@@ -274,7 +268,6 @@ void World::kill(size_t ind) {
 }
 
 Creature World::get(size_t ind) const {
-    std::lock_guard<std::mutex> lock(iterMutex_);
     if (ind >= allCreatures_.size() || !allCreatures_.isAlive(ind)) {
         throw std::out_of_range("Существо с указанным индексом не существует");
     }

@@ -33,13 +33,13 @@ namespace {
     }
 }
 
-Renderer::Renderer(const World& world) 
-    : world_(world)
+Renderer::Renderer(const Simulator& sim) 
+    : sim_(sim)
     , window_(sf::VideoMode({INIT_WIN_W, INIT_WIN_H}), sf::String(U"EvoVisionSim - Симуляция эволюции")) {
     window_.setFramerateLimit(TARGET_FPS);
 
-    float worldW = static_cast<float>(world_.getWidth()) * CELL_SIZE;
-    float worldH = static_cast<float>(world_.getHeight()) * CELL_SIZE;
+    float worldW = static_cast<float>(sim_.getWidth()) * CELL_SIZE;
+    float worldH = static_cast<float>(sim_.getHeight()) * CELL_SIZE;
 
     float fitX = worldW / static_cast<float>(INIT_WIN_W);
     float fitY = worldH / static_cast<float>(INIT_WIN_H);
@@ -55,8 +55,8 @@ void Renderer::updateViewSize_() {
 
     float winW = static_cast<float>(winSize.x);
     float winH = static_cast<float>(winSize.y);
-    float worldW = static_cast<float>(world_.getWidth()) * CELL_SIZE;
-    float worldH = static_cast<float>(world_.getHeight()) * CELL_SIZE;
+    float worldW = static_cast<float>(sim_.getWidth()) * CELL_SIZE;
+    float worldH = static_cast<float>(sim_.getHeight()) * CELL_SIZE;
 
     float minScale = CELL_SIZE / std::min(winW, winH);
     float maxScale = std::max((2.0f * worldW) / winW, (2.0f * worldH) / winH);
@@ -68,8 +68,8 @@ void Renderer::updateViewSize_() {
 }
 
 void Renderer::clampViewCenter_() {
-    float worldW = static_cast<float>(world_.getWidth()) * CELL_SIZE;
-    float worldH = static_cast<float>(world_.getHeight()) * CELL_SIZE;
+    float worldW = static_cast<float>(sim_.getWidth()) * CELL_SIZE;
+    float worldH = static_cast<float>(sim_.getHeight()) * CELL_SIZE;
 
     sf::Vector2f center = worldView_.getCenter();
     center.x = std::clamp(center.x, 0.0f, worldW);
@@ -117,8 +117,8 @@ void Renderer::processEvents_() {
 void Renderer::renderWorld_() {
     window_.setView(worldView_);
 
-    float worldW = static_cast<float>(world_.getWidth()) * CELL_SIZE;
-    float worldH = static_cast<float>(world_.getHeight()) * CELL_SIZE;
+    float worldW = static_cast<float>(sim_.getWidth()) * CELL_SIZE;
+    float worldH = static_cast<float>(sim_.getHeight()) * CELL_SIZE;
 
     // фон поля
     sf::RectangleShape fieldBg({worldW, worldH});
@@ -132,7 +132,7 @@ void Renderer::renderWorld_() {
 
     // ягоды (квадратики по центру)
     {
-        auto berries = world_.getBerriesRender();
+        auto berries = sim_.getBerriesRender();
         const float pad = CELL_SIZE * 0.25f;
         const float sz = CELL_SIZE * 0.5f;
 
@@ -146,7 +146,7 @@ void Renderer::renderWorld_() {
 
     // существа (хищники с белой сердцевиной)
     {
-        auto creatures = world_.getCreaturesRender();
+        auto creatures = sim_.getCreaturesRender();
         const float pad = 1.0f;
         const float sz = CELL_SIZE - 2.0f;
 
@@ -172,12 +172,12 @@ void Renderer::renderWorld_() {
     // сетка на G
     if (showGrid_) {
         sf::VertexArray gridLines(sf::PrimitiveType::Lines);
-        for (size_t x = 0; x <= world_.getWidth(); ++x) {
+        for (size_t x = 0; x <= sim_.getWidth(); ++x) {
             float px = static_cast<float>(x) * CELL_SIZE;
             gridLines.append({{px, 0.0f}, GRID_COLOR});
             gridLines.append({{px, worldH}, GRID_COLOR});
         }
-        for (size_t y = 0; y <= world_.getHeight(); ++y) {
+        for (size_t y = 0; y <= sim_.getHeight(); ++y) {
             float py = static_cast<float>(y) * CELL_SIZE;
             gridLines.append({{0.0f, py}, GRID_COLOR});
             gridLines.append({{worldW, py}, GRID_COLOR});

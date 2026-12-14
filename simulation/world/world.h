@@ -5,7 +5,6 @@
 #include "../creature/creature.h"
 
 #include <vector>
-#include <mutex>
 #include <cstddef>
 #include <cstdint>
 
@@ -29,8 +28,6 @@ private:
     CreaturePool<Berry> allBerries_;
     std::vector<PosCell> posGrid_;
     std::vector<bool> needMove_;
-
-    mutable std::mutex iterMutex_; // синхронизация итераций и внешних команд
 
     bool findFreeNeighbor_(Point center, Point& outPos) const;
 

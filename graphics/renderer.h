@@ -1,11 +1,11 @@
 #pragma once
 
-#include "simulation/world/world.h"
+#include "simulation/simulator.h"
 #include <SFML/Graphics.hpp>
 
 class Renderer {
 private:
-    const World& world_;
+    const Simulator& sim_;
     sf::RenderWindow window_;
     sf::View worldView_;
 
@@ -21,7 +21,7 @@ private:
     void renderWorld_();
 
 public:
-    explicit Renderer(const World& world);
+    explicit Renderer(const Simulator& world);
 
     void run();
 };
