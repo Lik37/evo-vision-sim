@@ -21,7 +21,7 @@ private:
     void renderWorld_();
 
 public:
-    explicit Renderer(const Simulator& world);
+    explicit Renderer(const Simulator& simulator);
 
     void run();
 };
