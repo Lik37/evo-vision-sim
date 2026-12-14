@@ -44,4 +44,7 @@ public:
 
     bool canEat() const;
     bool canReproduce() const;
+
+    void eat();
+    void reproduce();
 };

@@ -9,8 +9,8 @@ namespace {
     constexpr int PERCENT_MAX = 100;
     constexpr int WANDER_CHANGE_CHANCE = 15;
 
-    constexpr SpeciesConfig HERBIVORE_CFG = {100, 5};
-    constexpr SpeciesConfig PREDATOR_CFG = {160, 7};
+    constexpr SpeciesConfig HERBIVORE_CFG = {150, 5};
+    constexpr SpeciesConfig PREDATOR_CFG = {300, 5};
 
     constexpr int EAT_THRESHOLD_NUM = 3;
     constexpr int EAT_THRESHOLD_DEN = 4;
@@ -74,4 +74,12 @@ bool Creature::canEat() const {
 
 bool Creature::canReproduce() const {
     return stamina > getConfig().maxStamina / BREED_THRESHOLD_DEN;
+}
+
+void Creature::eat() {
+    stamina = std::min<uint16_t>(getConfig().maxStamina, stamina + getConfig().maxStamina / 2);
+}
+
+void Creature::reproduce() {
+    stamina -= getConfig().maxStamina / 2;;
 }

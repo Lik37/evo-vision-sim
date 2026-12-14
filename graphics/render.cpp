@@ -7,7 +7,7 @@
 namespace {
     constexpr unsigned int INIT_WIN_W = 1000;
     constexpr unsigned int INIT_WIN_H = 800;
-    constexpr unsigned int TARGET_FPS = 60;
+    constexpr unsigned int TARGET_FPS = 100; // 60
     constexpr float CELL_SIZE = 16.0f;
     constexpr float SCALE_STEP = 1.15f;
 
@@ -15,7 +15,7 @@ namespace {
     const sf::Color FIELD_BG_COLOR = sf::Color(0x30, 0x30, 0x30); // #303030
     const sf::Color FIELD_BORDER_COLOR = sf::Color(90, 90, 90); // #5A5A5A
     const sf::Color GRID_COLOR = sf::Color(255, 220, 0, 55); // #FFDC0037
-    const sf::Color PREDATOR_MARK_COLOR = sf::Color::White;
+    const sf::Color PREDATOR_MARK_COLOR = sf::Color::Black; // White
 
     void appendQuad(sf::VertexArray& va, float x, float y, float w, float h, sf::Color color) {
         sf::Vector2f p0(x, y);
@@ -130,7 +130,7 @@ void Renderer::renderWorld_() {
 
     sf::VertexArray quads(sf::PrimitiveType::Triangles);
 
-    // ягоды (квадратики по центру)
+    // ягоды (маленькие)
     {
         auto berries = sim_.getBerriesRender();
         const float pad = CELL_SIZE * 0.25f;
@@ -144,7 +144,7 @@ void Renderer::renderWorld_() {
         }
     }
 
-    // существа (хищники с белой сердцевиной)
+    // существа (хищники с сердцевиной)
     {
         auto creatures = sim_.getCreaturesRender();
         const float pad = 1.0f;
@@ -160,8 +160,8 @@ void Renderer::renderWorld_() {
             appendQuad(quads, x, y, sz, sz, sf::Color(rgb[0], rgb[1], rgb[2]));
 
             if (c.order == Order::PREDATOR) {
-                float markPad = CELL_SIZE * 0.35f;
-                float markSz = CELL_SIZE * 0.3f;
+                float markPad = CELL_SIZE * 0.3f;
+                float markSz = CELL_SIZE * 0.4f;
                 appendQuad(quads, c.pos.x * CELL_SIZE + markPad, c.pos.y * CELL_SIZE + markPad, markSz, markSz, PREDATOR_MARK_COLOR);
             }
         }

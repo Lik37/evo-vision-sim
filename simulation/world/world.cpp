@@ -7,7 +7,7 @@
 #include <array>
 
 namespace {
-    constexpr double BERRY_SPAWN_CHANCE = 0.0005; // шанс появления ягоды на клетку за такт
+    constexpr double BERRY_SPAWN_CHANCE = 0.0001; // шанс появления ягоды на клетку за такт
     constexpr uint16_t STEP_STAMINA_COST = 1;
     constexpr uint8_t BERRY_HUE = 85;
     constexpr int MAX_SPAWN_ATTEMPTS = 4;
@@ -35,11 +35,12 @@ namespace {
     int relationPriority(Relation rel) {
         switch (rel) {
             case Relation::ENEMY: return 3;
-            case Relation::FRIEND: return 2;
-            case Relation::FOOD: return 1;
+            case Relation::FOOD: return 2;
+            case Relation::FRIEND: return 1;
             default: return 0;
         }
     }
+
 }
 
 World::World(size_t width, size_t height)
@@ -159,11 +160,11 @@ void World::step() {
                 Relation rel = cur.look(otherColor);
                 if (rel == Relation::NOTHING) continue;
 
-                if (rel == Relation::FRIEND) {
-                    if (cell.type != PosCell::CellType::CREATURE) continue;
-                    if (!cur.canReproduce() || !allCreatures_[cell.ind].canReproduce()) continue;
-                }
                 if (rel == Relation::FOOD && !cur.canEat()) continue;
+
+                if (rel == Relation::FRIEND) {
+                    if (!cur.canReproduce() || (cell.type == PosCell::CellType::CREATURE && !allCreatures_[cell.ind].canReproduce())) continue;
+                }
 
                 int prio = relationPriority(rel);
                 int dist = getDist(cur.pos, p);
@@ -184,23 +185,35 @@ void World::step() {
         }
 
         // контакт
-        if (bestDist <= 1 && bestPrio != relationPriority(Relation::ENEMY)) {
-            if (bestPrio == relationPriority(Relation::FRIEND)) {
+        if (bestDist <= 1 && bestPrio != relationPriority(Relation::ENEMY)) 
+        {
+            if (bestPrio == relationPriority(Relation::FOOD))
+            {
+                if (targetCell.type == PosCell::CellType::BERRY && allBerries_.isAlive(targetCell.ind))
+                {
+                    killBerry_(targetCell.ind);
+                    if (cur.order == Order::HERBIVORE) {
+                        cur.eat();
+                    }
+                } 
+                else if (targetCell.type == PosCell::CellType::CREATURE && allCreatures_.isAlive(targetCell.ind))
+                {
+                    if (cur.order == Order::PREDATOR && allCreatures_[targetCell.ind].order == Order::HERBIVORE) {
+                        killCreature_(targetCell.ind);
+                        cur.eat();
+                    }
+                }
+            } 
+            else if (bestPrio == relationPriority(Relation::FRIEND) && targetCell.type == PosCell::CellType::CREATURE) 
+            {
                 Creature& partner = allCreatures_[targetCell.ind];
                 Point childPos;
-                if (cur.canReproduce() && partner.canReproduce() && findFreeNeighbor_(cur.pos, childPos)) {
+                if (cur.order == partner.order && cur.canReproduce() && partner.canReproduce() && findFreeNeighbor_(cur.pos, childPos)) 
+                {
                     Genome childGenome = mutateGenome(mergeGenomes(cur.genome, partner.genome), Color(4));
                     placeCreature_(Creature(cur.order, childGenome, childPos));
-                    cur.stamina -= conf.maxStamina / 4;
-                    partner.stamina -= partner.getConfig().maxStamina / 4;
-                }
-            } else if (bestPrio == relationPriority(Relation::FOOD)) {
-                if (targetCell.type == PosCell::CellType::BERRY && allBerries_.isAlive(targetCell.ind)) {
-                    killBerry_(targetCell.ind);
-                    cur.stamina = std::min<uint16_t>(conf.maxStamina, cur.stamina + conf.maxStamina / 2);
-                } else if (targetCell.type == PosCell::CellType::CREATURE && allCreatures_.isAlive(targetCell.ind)) {
-                    killCreature_(targetCell.ind);
-                    cur.stamina = std::min<uint16_t>(conf.maxStamina, cur.stamina + conf.maxStamina / 2);
+                    cur.reproduce();
+                    partner.reproduce();
                 }
             }
             continue;
