@@ -26,6 +26,7 @@ add_executable(evo-vision-sim
     simulation/world/world.cpp
 
     graphics/render.cpp
+    simulation/simulator.cpp
 )
 
 target_link_libraries(evo-vision-sim PRIVATE SFML::Graphics SFML::Window SFML::System)

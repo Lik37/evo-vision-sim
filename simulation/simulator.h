@@ -1,0 +1,49 @@
+#pragma once
+
+#include "world/world.h"
+#include <mutex>
+#include <cstddef>
+
+class Simulator {
+private:
+    World world_;
+    bool running_ = false;
+    bool paused_ = false;
+    int tickDelayMs_ = 50; // задержка между тактами (20 тиков/сек по умолчанию)
+
+    mutable std::mutex simMutex_;
+
+public:
+    Simulator(size_t width, size_t height);
+
+    // цикл потока симуляции
+    void run();
+    // остановка симуляции
+    void stop();
+
+    // управление скоростью
+    void freeze(bool state);
+    bool isFrozen() const;
+    void setTickRate(int ticksPerSec);
+    void singleStep();
+
+    // потокобезопасные команды изменения мира
+    void spawn(const Creature& creature);
+    void spawn(const Berry& berry);
+    void kill(size_t ind);
+    Creature get(size_t ind) const;
+    void clear();
+
+    // для рендера
+    size_t getWidth() const { return world_.getWidth(); }
+    size_t getHeight() const { return world_.getHeight(); }
+    size_t getTicks() const { return world_.getTicks(); }
+
+    CreaturePool<Creature>::RenderGuard getCreaturesRender() const {
+        return world_.getCreaturesRender();
+    }
+
+    CreaturePool<Berry>::RenderGuard getBerriesRender() const {
+        return world_.getBerriesRender();
+    }
+};
