@@ -13,7 +13,7 @@ int main() {
     while (true) {
         auto sim = Terminal::runMainMenu();
         if (!sim) {
-            std::cout << "Выход из программы.\n";
+            std::cout << "\nВыход из программы.\n";
             break;
         }
 
