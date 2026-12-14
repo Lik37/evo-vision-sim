@@ -36,8 +36,8 @@ namespace {
     int relationPriority(Relation rel) {
         switch (rel) {
             case Relation::ENEMY: return 3;
-            case Relation::FOOD: return 2;
-            case Relation::FRIEND: return 1;
+            case Relation::FRIEND: return 2;
+            case Relation::FOOD: return 1;
             default: return 0;
         }
     }
@@ -212,7 +212,7 @@ void World::step() {
                 if (cur.order == partner.order && cur.canReproduce() && partner.canReproduce() && findFreeNeighbor_(cur.pos, childPos)) 
                 {
                     Genome childGenome = mutateGenome(mergeGenomes(cur.genome, partner.genome), Color(4));
-                    placeCreature_(Creature(cur.order, childGenome, childPos));
+                    placeCreature_(Creature(cur.order, childGenome, childPos, true));
                     cur.reproduce();
                     partner.reproduce();
                 }

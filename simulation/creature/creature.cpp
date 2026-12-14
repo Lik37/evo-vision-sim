@@ -9,12 +9,11 @@ namespace {
     constexpr int PERCENT_MAX = 100;
     constexpr int WANDER_CHANGE_CHANCE = 15;
 
-    constexpr SpeciesConfig HERBIVORE_CFG = {150, 5};
-    constexpr SpeciesConfig PREDATOR_CFG = {300, 5};
+    constexpr SpeciesConfig HERBIVORE_CFG = {150, 6};
+    constexpr SpeciesConfig PREDATOR_CFG = {300, 6};
 
     constexpr int EAT_THRESHOLD_NUM = 3;
     constexpr int EAT_THRESHOLD_DEN = 4;
-    constexpr int BREED_THRESHOLD_DEN = 2;
 
     const std::array<Point, DIRS_CNT> DIRS = {{
         {1, 0}, {1, 1}, {0, 1}, {-1, 1},
@@ -33,9 +32,9 @@ namespace {
     }
 }
 
-Creature::Creature(Order order, const Genome& genome, Point pos)
+Creature::Creature(Order order, const Genome& genome, Point pos, bool isChild)
     : order(order), genome(genome), pos(pos), dir(DIRS[std::rand() % DIRS_CNT]) {
-    stamina = getConfig().maxStamina;
+    stamina = isChild ? (getConfig().maxStamina / 2) : getConfig().maxStamina;
 }
 
 SpeciesConfig Creature::getConfig() const {
@@ -73,7 +72,7 @@ bool Creature::canEat() const {
 }
 
 bool Creature::canReproduce() const {
-    return stamina > getConfig().maxStamina / BREED_THRESHOLD_DEN;
+    return stamina > (getConfig().maxStamina * 3) / 4;
 }
 
 void Creature::eat() {
@@ -81,5 +80,5 @@ void Creature::eat() {
 }
 
 void Creature::reproduce() {
-    stamina -= getConfig().maxStamina / 2;;
+    stamina -= getConfig().maxStamina / 4;;
 }

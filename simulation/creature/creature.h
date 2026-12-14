@@ -33,7 +33,7 @@ public:
     Point dir = {1, 0};
 
     Creature() = default;
-    Creature(Order order, const Genome& genome, Point pos);
+    Creature(Order order, const Genome& genome, Point pos, bool isChild = false);
 
     SpeciesConfig getConfig() const;
     Relation look(Color color) const;
