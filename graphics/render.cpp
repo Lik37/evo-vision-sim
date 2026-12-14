@@ -15,7 +15,7 @@ namespace {
     const sf::Color FIELD_BG_COLOR = sf::Color(0x30, 0x30, 0x30); // #303030
     const sf::Color FIELD_BORDER_COLOR = sf::Color(90, 90, 90); // #5A5A5A
     const sf::Color GRID_COLOR = sf::Color(255, 220, 0, 55); // #FFDC0037
-    const sf::Color PREDATOR_MARK_COLOR = sf::Color::Black; // White
+    const sf::Color PREDATOR_MARK_COLOR = sf::Color::White; // White
 
     void appendQuad(sf::VertexArray& va, float x, float y, float w, float h, sf::Color color) {
         sf::Vector2f p0(x, y);
@@ -139,8 +139,8 @@ void Renderer::renderWorld_() {
     // ягоды (маленькие)
     {
         auto berries = sim_.getBerriesRender();
-        const float pad = CELL_SIZE * 0.25f;
-        const float sz = CELL_SIZE * 0.5f;
+        const float pad = CELL_SIZE * 0.3f;
+        const float sz = CELL_SIZE * 0.4f;
 
         for (size_t ind = 0; ind < berries.size(); ++ind) {
             if (!berries.isAlive(ind)) continue;
