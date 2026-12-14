@@ -114,3 +114,8 @@ void Simulator::clear() {
     std::lock_guard<std::mutex> lock(simMutex_);
     world_.clear();
 }
+
+void Simulator::save(const std::string& filename) const {
+    std::lock_guard<std::mutex> lock(simMutex_);
+    world_.saveToFile(filename);
+}
