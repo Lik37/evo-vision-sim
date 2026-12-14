@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <optional>
 #include <cstddef>
+#include <cmath>
 
 namespace {
     constexpr unsigned int INIT_WIN_W = 1000;
@@ -16,6 +17,15 @@ namespace {
     const sf::Color FIELD_BORDER_COLOR = sf::Color(90, 90, 90); // #5A5A5A
     const sf::Color GRID_COLOR = sf::Color(255, 220, 0, 55); // #FFDC0037
     const sf::Color PREDATOR_MARK_COLOR = sf::Color::White; // White
+
+    constexpr unsigned int HUD_FONT_SIZE = 30;
+    constexpr unsigned int HINT_FONT_SIZE = 32;
+    constexpr float HUD_MARGIN_X = 16.0f;
+    constexpr float HUD_MARGIN_Y = 14.0f;
+    constexpr float HINT_TOP_MARGIN = 20.0f;
+    constexpr float HINT_DURATION_SEC = 3.0f;
+    const sf::Color HUD_TEXT_COLOR = sf::Color::White;
+
 
     void appendQuad(sf::VertexArray& va, float x, float y, float w, float h, sf::Color color) {
         sf::Vector2f p0(x, y);
@@ -44,6 +54,8 @@ Renderer::Renderer(const Simulator& sim)
     float fitX = worldW / static_cast<float>(INIT_WIN_W);
     float fitY = worldH / static_cast<float>(INIT_WIN_H);
     scale_ = std::max(fitX, fitY) * 1.1f;
+
+    fontLoaded_ = font_.openFromFile("assets/font.ttf");
 
     worldView_.setCenter({worldW * 0.5f, worldH * 0.5f});
     updateViewSize_();
@@ -85,8 +97,10 @@ void Renderer::processEvents_() {
 
     while (const std::optional event = window_.pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
-            // window_.close();
-            ; // ДОБАВИТЬ ВЫВОД ТЕКСТА
+            if (event->is<sf::Event::Closed>()) {
+                showCloseHint_ = true;
+                closeHintClock_.restart();
+            }
         } else if (event->is<sf::Event::Resized>()) {
             updateViewSize_();
         } else if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>()) {
@@ -112,6 +126,16 @@ void Renderer::processEvents_() {
                 clampViewCenter_();
                 lastMousePos_ = move->position;
             }
+            sf::Vector2f worldPos = window_.mapPixelToCoords(move->position, worldView_);
+            int cx = static_cast<int>(std::floor(worldPos.x / CELL_SIZE));
+            int cy = static_cast<int>(std::floor(worldPos.y / CELL_SIZE));
+            if (cx >= 0 && cx < static_cast<int>(sim_.getWidth()) &&
+                cy >= 0 && cy < static_cast<int>(sim_.getHeight())) {
+                mouseCell_ = sf::Vector2i{cx, cy};
+            } else {
+                mouseCell_.reset();
+            }
+
         } else if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::G) {
                 showGrid_ = !showGrid_;
@@ -192,11 +216,58 @@ void Renderer::renderWorld_() {
     }
 }
 
+void Renderer::renderHud_() {
+    if (!fontLoaded_) return;
+
+    sf::Vector2u winSize = window_.getSize();
+    if (winSize.x == 0 || winSize.y == 0) return;
+
+    float winW = static_cast<float>(winSize.x);
+    float winH = static_cast<float>(winSize.y);
+
+    sf::View uiView(sf::FloatRect({0.0f, 0.0f}, {winW, winH}));
+    window_.setView(uiView);
+
+    std::string ticksStr = "Такт: " + std::to_string(sim_.getTicks());
+    if (sim_.isFrozen()) ticksStr += " [ПАУЗА]";
+
+    sf::Text ticksText(font_, sf::String::fromUtf8(ticksStr.begin(), ticksStr.end()), HUD_FONT_SIZE);
+    ticksText.setFillColor(HUD_TEXT_COLOR);
+    sf::FloatRect tb = ticksText.getLocalBounds();
+    ticksText.setPosition({HUD_MARGIN_X - tb.position.x, winH - HUD_MARGIN_Y - tb.size.y - tb.position.y});
+    window_.draw(ticksText);
+
+    if (mouseCell_) {
+        std::string cellStr = "(" + std::to_string(mouseCell_->x) + ", " + std::to_string(mouseCell_->y) + ")";
+        sf::Text cellText(font_, sf::String::fromUtf8(cellStr.begin(), cellStr.end()), HUD_FONT_SIZE);
+        cellText.setFillColor(HUD_TEXT_COLOR);
+        sf::FloatRect cb = cellText.getLocalBounds();
+        cellText.setPosition({winW - HUD_MARGIN_X - cb.size.x - cb.position.x, winH - HUD_MARGIN_Y - cb.size.y - cb.position.y});
+        window_.draw(cellText);
+    }
+
+    if (showCloseHint_) {
+        if (closeHintClock_.getElapsedTime().asSeconds() > HINT_DURATION_SEC) {
+            showCloseHint_ = false;
+        } else {
+            std::string hintStr = "Для выхода введите 'stop' в терминале";
+            sf::Text hintText(font_, sf::String::fromUtf8(hintStr.begin(), hintStr.end()), HINT_FONT_SIZE);
+            hintText.setFillColor(HUD_TEXT_COLOR);
+            sf::FloatRect hb = hintText.getLocalBounds();
+            hintText.setPosition({(winW - hb.size.x) * 0.5f - hb.position.x, HINT_TOP_MARGIN - hb.position.y});
+            window_.draw(hintText);
+        }
+    }
+}
+
+
+
 void Renderer::run() {
     while (window_.isOpen()) {
         processEvents_();
         window_.clear(BG_OUTER_COLOR);
         renderWorld_();
+        renderHud_();
         window_.display();
     }
 }

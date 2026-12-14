@@ -11,6 +11,12 @@ private:
     sf::View worldView_;
     std::atomic<bool> doClose_{false};
 
+    sf::Font font_;
+    bool fontLoaded_ = false;
+    sf::Clock closeHintClock_;
+    bool showCloseHint_ = false;
+    std::optional<sf::Vector2i> mouseCell_;
+
     float scale_ = 1.0f;
     bool showGrid_ = false;
     bool isDragging_ = false;
@@ -21,6 +27,7 @@ private:
 
     void processEvents_();
     void renderWorld_();
+    void renderHud_();
 
 public:
     explicit Renderer(const Simulator& simulator);
