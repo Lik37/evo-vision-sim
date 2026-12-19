@@ -16,7 +16,7 @@ namespace {
     const sf::Color FIELD_BG_COLOR = sf::Color(0x30, 0x30, 0x30); // #303030
     const sf::Color FIELD_BORDER_COLOR = sf::Color(90, 90, 90); // #5A5A5A
     const sf::Color GRID_COLOR = sf::Color(255, 220, 0, 55); // #FFDC0037
-    const sf::Color PREDATOR_MARK_COLOR = sf::Color::White; // White
+    const sf::Color PREDATOR_MARK_COLOR = sf::Color::Black; // White
 
     constexpr unsigned int HUD_FONT_SIZE = 30;
     constexpr unsigned int HINT_FONT_SIZE = 32;
@@ -32,6 +32,21 @@ namespace {
         sf::Vector2f p1(x + w, y);
         sf::Vector2f p2(x + w, y + h);
         sf::Vector2f p3(x, y + h);
+
+        va.append({p0, color});
+        va.append({p1, color});
+        va.append({p2, color});
+
+        va.append({p0, color});
+        va.append({p2, color});
+        va.append({p3, color});
+    }
+
+    void appendRhomb(sf::VertexArray& va, float x, float y, float w, float h, sf::Color color) {
+        sf::Vector2f p0(x + w/2, y);
+        sf::Vector2f p1(x + w, y + h/2);
+        sf::Vector2f p2(x + w/2, y + h);
+        sf::Vector2f p3(x, y + h/2);
 
         va.append({p0, color});
         va.append({p1, color});
@@ -158,7 +173,7 @@ void Renderer::renderWorld_() {
     fieldBg.setOutlineColor(FIELD_BORDER_COLOR);
     window_.draw(fieldBg);
 
-    sf::VertexArray quads(sf::PrimitiveType::Triangles);
+    sf::VertexArray figures(sf::PrimitiveType::Triangles);
 
     // ягоды (маленькие)
     {
@@ -170,15 +185,15 @@ void Renderer::renderWorld_() {
             if (!berries.isAlive(ind)) continue;
             const Berry& b = berries[ind];
             auto rgb = b.color.toRGB();
-            appendQuad(quads, b.pos.x * CELL_SIZE + pad, b.pos.y * CELL_SIZE + pad, sz, sz, sf::Color(rgb[0], rgb[1], rgb[2]));
+            appendQuad(figures, b.pos.x * CELL_SIZE + pad, b.pos.y * CELL_SIZE + pad, sz, sz, sf::Color(rgb[0], rgb[1], rgb[2]));
         }
     }
 
     // существа (хищники с сердцевиной)
     {
         auto creatures = sim_.getCreaturesRender();
-        const float pad = 1.0f;
-        const float sz = CELL_SIZE - 2.0f;
+        const float pad = 0.0f;
+        const float sz = CELL_SIZE - 0.0f;
 
         for (size_t ind = 0; ind < creatures.size(); ++ind) {
             if (!creatures.isAlive(ind)) continue;
@@ -187,17 +202,18 @@ void Renderer::renderWorld_() {
             float x = c.pos.x * CELL_SIZE + pad;
             float y = c.pos.y * CELL_SIZE + pad;
 
-            appendQuad(quads, x, y, sz, sz, sf::Color(rgb[0], rgb[1], rgb[2]));
-
             if (c.order == Order::PREDATOR) {
-                float markPad = CELL_SIZE * 0.3f;
-                float markSz = CELL_SIZE * 0.4f;
-                appendQuad(quads, c.pos.x * CELL_SIZE + markPad, c.pos.y * CELL_SIZE + markPad, markSz, markSz, PREDATOR_MARK_COLOR);
+                appendRhomb(figures, x, y, sz, sz, sf::Color(rgb[0], rgb[1], rgb[2]));
+                // float markPad = CELL_SIZE * 0.15f;
+                // float markSz = CELL_SIZE * 0.7f;
+                // appendQuad(figures, c.pos.x * CELL_SIZE + markPad, c.pos.y * CELL_SIZE + markPad, markSz, markSz, PREDATOR_MARK_COLOR);
+            } else {
+                appendQuad(figures, x, y, sz, sz, sf::Color(rgb[0], rgb[1], rgb[2]));
             }
         }
     }
 
-    window_.draw(quads);
+    window_.draw(figures);
 
     // сетка на G
     if (showGrid_) {
