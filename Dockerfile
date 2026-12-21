@@ -16,7 +16,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Сборка SFML3
-RUN git clone --depth 1 --branch 3.0.0 https://github.com /tmp/sfml && \
+RUN git clone --depth 1 --branch 3.0.0 https://github.com/SFML/SFML.git /tmp/sfml && \
     cmake -S /tmp/sfml -B /tmp/sfml/build -DBUILD_SHARED_LIBS=ON && \
     cmake --build /tmp/sfml/build --target install -j$(nproc) && \
     ldconfig && \
