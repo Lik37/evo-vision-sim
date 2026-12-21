@@ -46,3 +46,11 @@ cmake --build build
 * **Колесо мыши** — масштаб камеры
 * **ЛКМ + перетаскивание** — перемещение по карте
 * **Клавиша `G`** — показать/скрыть сетку
+
+## Запуск через Docker
+
+```bash
+docker build -t evo-vision-sim .
+xhost +local:docker
+docker run -it --rm -e DISPLAY=\$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix evo-vision-sim
+```
