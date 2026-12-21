@@ -11,7 +11,7 @@
 ## Сборка и запуск
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Lik37/evo-vision-sim
 cd evo-vision-sim
 cmake -B build
 cmake --build build
