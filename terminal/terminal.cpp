@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <stdexcept>
 #include <vector>
+#include <cmath>
 
 namespace {
     constexpr long long MAX_WORLD_SIDE = 10000;
