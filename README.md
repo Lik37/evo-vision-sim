@@ -50,7 +50,7 @@ cmake --build build
 ## Запуск через Docker
 
 ```bash
-docker build -t evo-vision-sim .
+sudo docker build -t evo-vision-sim .
 xhost +local:docker
-docker run -it --rm -e DISPLAY=\$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix evo-vision-sim
+sudo docker run -it --rm -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix evo-vision-sim
 ```
